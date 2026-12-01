@@ -68,10 +68,36 @@ jobs:
       - name: Keep design notes out of the published site
         run: rm -rf .impeccable PRODUCT.md DESIGN.md
 
+      # 1 Dec 2026: the site lives on Odoo at www.tre-in-singapore.com. This GitHub Pages copy is switched off -
+      # it only publishes a page that forwards every address to the same page on www.tre-in-singapore.com.
+      # The nightly rebuild + commit above still run (the repo stays the source for the Odoo port).
+      - name: Forward-only page instead of the old site
+        run: |
+          mkdir -p ../_forward && cd ../_forward
+          cat > index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <title>TRE™ Singapore - moved to www.tre-in-singapore.com</title>
+          <meta name="robots" content="noindex">
+          <link rel="canonical" href="https://www.tre-in-singapore.com/">
+          <meta http-equiv="refresh" content="0; url=https://www.tre-in-singapore.com/">
+          <script>location.replace("https://www.tre-in-singapore.com"+location.pathname.replace(/^\/tre-singapore/,"")+location.search+location.hash);</script>
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <style>body{font:16px/1.6 system-ui,sans-serif;margin:0;padding:40px 16px;text-align:center;color:#333;background:#fff}a{color:#8a6d3b}</style>
+          </head>
+          <body>
+          <p>TRE™ Singapore has moved to <a href="https://www.tre-in-singapore.com/">www.tre-in-singapore.com</a>.</p>
+          </body>
+          </html>
+          HTML
+          cp index.html 404.html && touch .nojekyll
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: ../_forward
       - id: deployment
         uses: actions/deploy-pages@v4
 
